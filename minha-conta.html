@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Conta — Plein Nutrition</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1C1B3B;--lime:#BFCC2A;--lav:#CCBFF7;--sky:#60E8FF;--green:#2BD984;--gray:#DEDEDE;--off:#F5F5F3;--danger:#e05252;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",sans-serif;background:var(--off);color:var(--navy);min-height:100vh;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:rgba(245,245,243,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(28,27,59,.08);}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-size:18px;font-weight:700;}
+.logo-icon{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--lav),var(--sky));display:flex;align-items:center;justify-content:center;font-style:italic;font-weight:700;font-family:serif;font-size:18px;}
+.back{font-size:14px;color:var(--navy);opacity:.55;text-decoration:none;}
+.back:hover{opacity:1;}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:220px 1fr;gap:24px;max-width:1060px;margin:0 auto;padding:32px 24px 80px;}
+
+/* SIDEBAR */
+.sidebar{position:sticky;top:76px;align-self:start;}
+.profile-box{background:var(--navy);border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:10px;}
+.avatar{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,var(--lav),var(--sky));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--navy);}
+.pname{color:#fff;font-size:15px;font-weight:700;}
+.pemail{color:rgba(255,255,255,.4);font-size:12px;margin-top:2px;}
+
+.sidenav{background:#fff;border-radius:16px;padding:6px;}
+.nitem{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:11px;border:none;background:transparent;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:500;color:var(--navy);opacity:.6;transition:all .15s;text-align:left;}
+.nitem:hover{background:var(--off);opacity:1;}
+.nitem.active{background:var(--off);opacity:1;font-weight:700;}
+.nitem.danger{color:var(--danger);opacity:1;}
+.nitem.danger:hover{background:#fde8e8;}
+.ndiv{height:1px;background:var(--gray);margin:4px 6px;}
+
+/* MAIN */
+.main{min-width:0;}
+.page{display:none;}
+.page.active{display:block;}
+.ptitle{font-size:24px;font-weight:700;letter-spacing:-.6px;margin-bottom:4px;}
+.psub{font-size:14px;opacity:.5;margin-bottom:22px;}
+
+/* CARD */
+.card{background:#fff;border-radius:18px;padding:24px;margin-bottom:16px;}
+.ctitle{font-size:14px;font-weight:700;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--gray);display:flex;justify-content:space-between;align-items:center;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.stat{border-radius:14px;padding:16px 18px;}
+.stat:nth-child(1){background:var(--lav);}
+.stat:nth-child(2){background:var(--sky);}
+.stat:nth-child(3){background:var(--lime);}
+.slabel{font-size:11px;font-weight:700;opacity:.55;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.sval{font-size:26px;font-weight:700;letter-spacing:-1px;}
+.ssub{font-size:12px;opacity:.5;margin-top:1px;}
+
+/* PEDIDOS */
+.oitem{border:1.5px solid var(--gray);border-radius:12px;padding:16px 18px;margin-bottom:8px;}
+.ohead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.oid{font-size:13px;font-weight:700;}
+.odate{font-size:11px;opacity:.4;margin-top:2px;}
+.badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;}
+.badge-pendente{background:#fff3cd;color:#856404;}
+.badge-confirmado,.badge-aprovado{background:#d4edda;color:#155724;}
+.badge-enviado{background:#d1ecf1;color:#0c5460;}
+.badge-entregue{background:#c3e6cb;color:#155724;}
+.badge-cancelado,.badge-recusado{background:#f8d7da;color:#721c24;}
+.obody{display:flex;justify-content:space-between;align-items:flex-end;}
+.oprod{font-size:14px;font-weight:500;}
+.oqty{font-size:12px;opacity:.4;margin-top:2px;}
+.oprice{font-size:18px;font-weight:700;}
+.opay{font-size:12px;opacity:.4;text-align:right;margin-top:2px;}
+
+/* FORMS */
+.fg{margin-bottom:14px;}
+label{display:block;font-size:12px;font-weight:700;opacity:.5;margin-bottom:5px;}
+input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--gray);border-radius:10px;font-size:15px;font-family:"DM Sans",sans-serif;color:var(--navy);background:#fff;outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);}
+input:disabled{opacity:.45;cursor:not-allowed;background:var(--off);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.factions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;}
+.divider{border:none;border-top:1px solid var(--gray);margin:24px 0;}
+
+/* BUTTONS */
+.btn{padding:11px 22px;border-radius:11px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-dark{background:var(--navy);color:#fff;}
+.btn-dark:hover{background:#2e2c5e;}
+.btn-dark:disabled{opacity:.55;cursor:not-allowed;}
+.btn-ghost{background:var(--off);color:var(--navy);border:1.5px solid var(--gray);}
+.btn-ghost:hover{border-color:var(--navy);}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:9px;}
+
+/* INFO BOX */
+.info{border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.5;margin-bottom:12px;display:none;}
+.info.show{display:block;}
+.info.ok{background:#e8f5e9;color:#1a6e35;}
+.info.err{background:#fde8e8;color:var(--danger);}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 16px;opacity:.4;}
+.ei{font-size:40px;margin-bottom:8px;}
+.et{font-size:14px;font-weight:700;}
+.es{font-size:13px;margin-top:4px;}
+
+/* SPINNER */
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* MODAL AVALIAÇÃO */
+#modalAval{display:none;position:fixed;inset:0;z-index:200;background:rgba(17,17,17,.65);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
+#modalAval.open{display:flex;}
+.mbox{background:#fff;border-radius:18px;padding:32px;width:90%;max-width:460px;position:relative;max-height:90vh;overflow-y:auto;}
+.mclose{position:absolute;top:12px;right:12px;background:var(--off);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px;}
+.star{font-size:30px;cursor:pointer;opacity:.25;transition:all .15s;color:#f59e0b;}
+.star.on{opacity:1;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;padding:11px 22px;border-radius:11px;font-size:14px;font-weight:600;color:#fff;background:var(--navy);z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+
+@media(max-width:700px){
+  nav{padding:12px 16px;}
+  .layout{grid-template-columns:1fr;padding:16px 14px 60px;}
+  .sidebar{position:static;}
+  .sidenav{display:flex;flex-wrap:wrap;gap:4px;}
+  .nitem{flex:1;min-width:calc(50% - 4px);justify-content:center;font-size:12px;padding:9px 8px;}
+  .ndiv{display:none;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .frow{grid-template-columns:1fr;}
+  .card{padding:18px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">
+    <div class="logo-icon">p</div>
+    plein <span style="font-weight:300;opacity:.55;margin-left:3px">nutrition</span>
+  </a>
+  <a class="back" href="index.html">&#8592; Voltar</a>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="profile-box">
+      <div class="avatar" id="av">?</div>
+      <div class="pname" id="pn">Carregando...</div>
+      <div class="pemail" id="pe">—</div>
+    </div>
+    <div class="sidenav">
+      <button type="button" class="nitem active" id="n-resumo"    onclick="ir('resumo')">&#127968; Resumo</button>
+      <button type="button" class="nitem"        id="n-pedidos"   onclick="ir('pedidos')">&#128230; Pedidos</button>
+      <button type="button" class="nitem"        id="n-dados"     onclick="ir('dados')">&#128100; Meus dados</button>
+      <button type="button" class="nitem"        id="n-enderecos" onclick="ir('enderecos')">&#128205; Endere&#231;os</button>
+      <button type="button" class="nitem"        id="n-avaliacoes" onclick="ir('avaliacoes')">&#11088; Avalia&#231;&#245;es</button>
+      <button type="button" class="nitem" id="n-admin" onclick="window.location.href='admin.html'" style="display:none;color:#1C1B3B;font-weight:700;">&#9881;&#65039; Painel Admin</button>
+      <div class="ndiv"></div>
+      <button type="button" class="nitem danger" onclick="sair()">&#8617;&#65039; Sair</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- RESUMO -->
+    <section class="page active" id="p-resumo">
+      <div class="ptitle">Ol&#225;, <span id="hello">—</span> &#128075;</div>
+      <div class="psub">Bem-vindo &#224; sua conta Plein Nutrition</div>
+      <div class="stats">
+        <div class="stat"><div class="slabel">Pedidos</div><div class="sval" id="st1">0</div><div class="ssub">no total</div></div>
+        <div class="stat"><div class="slabel">Pendentes</div><div class="sval" id="st2">0</div><div class="ssub">aguardando</div></div>
+        <div class="stat"><div class="slabel">Total gasto</div><div class="sval" id="st3">R$0</div><div class="ssub">em compras</div></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Pedidos recentes</div>
+        <div id="resumo-list"><div class="empty"><div class="ei">&#8987;</div></div></div>
+      </div>
+    </section>
+
+    <!-- PEDIDOS -->
+    <section class="page" id="p-pedidos">
+      <div class="ptitle">Meus pedidos</div>
+      <div class="psub">Hist&#243;rico completo de compras</div>
+      <div class="card">
+        <div class="ctitle">Todos os pedidos</div>
+        <div id="pedidos-list"><div class="empty"><div class="ei">&#8987;</div></div></div>
+      </div>
+    </section>
+
+    <!-- DADOS -->
+    <section class="page" id="p-dados">
+      <div class="ptitle">Meus dados</div>
+      <div class="psub">Atualize suas informa&#231;&#245;es pessoais</div>
+      <div class="card">
+        <div class="ctitle">Informa&#231;&#245;es pessoais</div>
+        <div class="frow">
+          <div class="fg"><label>Nome completo</label><input type="text" id="d-nome" placeholder="Seu nome"></div>
+          <div class="fg"><label>WhatsApp</label><input type="tel" id="d-whats" placeholder="(11) 99999-9999"></div>
+        </div>
+        <div class="fg"><label>E-mail (n&#227;o edit&#225;vel)</label><input type="email" id="d-email" disabled></div>
+        <div class="info" id="inf-dados"></div>
+        <div class="factions">
+          <button type="button" class="btn btn-ghost" onclick="carregarPerfil()">Cancelar</button>
+          <button type="button" class="btn btn-dark" id="btn-dados" onclick="salvarDados()"><span id="sp-dados" style="display:none" class="spin"></span> Salvar</button>
+        </div>
+        <hr class="divider">
+        <div style="font-size:15px;font-weight:700;margin-bottom:16px;">Alterar senha</div>
+        <div class="frow">
+          <div class="fg"><label>Nova senha</label><input type="password" id="d-senha" placeholder="M&#237;nimo 6 caracteres"></div>
+          <div class="fg"><label>Confirmar</label><input type="password" id="d-conf" placeholder="Repita"></div>
+        </div>
+        <div class="info" id="inf-senha"></div>
+        <div class="factions">
+          <button type="button" class="btn btn-dark" id="btn-senha" onclick="salvarSenha()"><span id="sp-senha" style="display:none" class="spin"></span> Alterar senha</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENDEREÇOS -->
+    <section class="page" id="p-enderecos">
+      <div class="ptitle">Endere&#231;os</div>
+      <div class="psub">Gerencie seu endere&#231;o de entrega</div>
+      <div class="card">
+        <div class="ctitle">Endere&#231;o principal</div>
+        <div class="fg"><label>Endere&#231;o completo</label><input type="text" id="e-end" placeholder="Rua, n&#250;mero, complemento"></div>
+        <div class="frow">
+          <div class="fg"><label>CEP</label><input type="text" id="e-cep" placeholder="00000-000"></div>
+          <div class="fg"><label>Estado</label>
+            <select id="e-est">
+              <option value="">Selecione</option>
+              <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option>
+              <option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option>
+              <option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option>
+              <option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+              <option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option>
+              <option>SE</option><option>TO</option>
+            </select>
+          </div>
+        </div>
+        <div class="info" id="inf-end"></div>
+        <div class="factions">
+          <button type="button" class="btn btn-ghost" onclick="carregarPerfil()">Cancelar</button>
+          <button type="button" class="btn btn-dark" id="btn-end" onclick="salvarEnd()"><span id="sp-end" style="display:none" class="spin"></span> Salvar endere&#231;o</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AVALIAÇÕES -->
+    <section class="page" id="p-avaliacoes">
+      <div class="ptitle">Avalia&#231;&#245;es</div>
+      <div class="psub">Avalie os produtos que voc&#234; recebeu</div>
+      <div class="card">
+        <div class="ctitle">Pedidos para avaliar</div>
+        <div id="av-para"><div class="empty"><div class="ei">&#8987;</div></div></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Minhas avalia&#231;&#245;es</div>
+        <div id="av-minhas"><div class="empty"><div class="ei">&#8987;</div></div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL AVALIAÇÃO -->
+<div id="modalAval">
+  <div class="mbox">
+    <button type="button" class="mclose" onclick="fecharAval()">&#10005;</button>
+    <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Avaliar produto</div>
+    <div style="font-size:13px;opacity:.5;margin-bottom:18px;" id="av-pedido-label"></div>
+    <div class="fg">
+      <label>SUA NOTA</label>
+      <div style="display:flex;gap:8px;">
+        <span class="star" onclick="setStar(1)">&#9733;</span>
+        <span class="star" onclick="setStar(2)">&#9733;</span>
+        <span class="star" onclick="setStar(3)">&#9733;</span>
+        <span class="star" onclick="setStar(4)">&#9733;</span>
+        <span class="star" onclick="setStar(5)">&#9733;</span>
+      </div>
+    </div>
+    <div class="fg"><label>T&#237;tulo (opcional)</label><input type="text" id="av-titulo" placeholder="Ex: Excelente produto!"></div>
+    <div class="fg"><label>Coment&#225;rio *</label><textarea id="av-coment" rows="3" placeholder="Conte sua experi&#234;ncia..."></textarea></div>
+    <div class="info" id="inf-av"></div>
+    <button type="button" class="btn btn-dark" style="width:100%;justify-content:center;" id="btn-av" onclick="enviarAv()">
+      <span id="sp-av" style="display:none" class="spin"></span> &#11088; Enviar avalia&#231;&#227;o
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPA_URL = 'https://halsmaiythyllfgtrqsd.supabase.co';
+var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhbHNtYWl5dGh5bGxmZ3RycXNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDIxNDMsImV4cCI6MjA5MzIxODE0M30.JI8ItxCRSYEaSJLLe4xhWB7URtUleYtvEBZsNqlzQlY';
+var db = supabase.createClient(SUPA_URL, SUPA_KEY);
+var USER = null;
+var avPedidoId = null;
+var avNota = 0;
+
+// INIT
+window.addEventListener('DOMContentLoaded', function() {
+  db.auth.getSession().then(function(r) {
+    if (!r.data.session) { window.location.href = 'index.html?login=1'; return; }
+    USER = r.data.session.user;
+    var meta = USER.user_metadata || {};
+    var nome = meta.nome || meta.name || USER.email.split('@')[0];
+    sidebar(nome, USER.email);
+    document.getElementById('d-email').value = USER.email;
+    carregarPerfil();
+    carregarPedidos();
+    carregarAvaliacoes();
+    // Verificar se é admin
+    db.from('admins').select('id').eq('id', USER.id).maybeSingle().then(function(r) {
+      var adminBtn = document.getElementById('n-admin');
+      if (adminBtn) adminBtn.style.display = r.data ? 'flex' : 'none';
+    });
+  });
+});
+
+// SIDEBAR
+function sidebar(nome, email) {
+  document.getElementById('av').textContent    = (nome || '?')[0].toUpperCase();
+  document.getElementById('pn').textContent    = nome || '—';
+  document.getElementById('pe').textContent    = email || '—';
+  document.getElementById('hello').textContent = (nome || '').split(' ')[0] || '—';
+}
+
+// NAVEGAÇÃO
+function ir(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nitem').forEach(function(b){ b.classList.remove('active'); });
+  var pg = document.getElementById('p-' + id);
+  var nb = document.getElementById('n-' + id);
+  if (pg) pg.classList.add('active');
+  if (nb) nb.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// LOGOUT
+function sair() {
+  db.auth.signOut().then(function() { window.location.href = 'index.html'; });
+}
+
+// PERFIL
+function carregarPerfil() {
+  db.from('clientes').select('*').eq('id', USER.id).maybeSingle().then(function(r) {
+    var d = r.data;
+    if (d) {
+      var nome = d.nome || (USER.user_metadata || {}).nome || (USER.user_metadata || {}).name || '';
+      document.getElementById('d-nome').value  = nome;
+      document.getElementById('e-end').value   = d.endereco || '';
+      document.getElementById('e-cep').value   = d.cep      || '';
+      document.getElementById('e-est').value   = d.estado   || '';
+      document.getElementById('d-whats').value = d.whatsapp || '';
+      if (nome) sidebar(nome, USER.email);
+    } else {
+      var nomeMeta = (USER.user_metadata || {}).nome || (USER.user_metadata || {}).name || '';
+      document.getElementById('d-nome').value = nomeMeta;
+      if (nomeMeta) sidebar(nomeMeta, USER.email);
+    }
+  });
+}
+
+function salvarDados() {
+  var nome  = document.getElementById('d-nome').value.trim();
+  var whats = document.getElementById('d-whats').value.trim();
+  if (!nome) { showInfo('inf-dados', 'Informe seu nome.', 'err'); return; }
+  load('btn-dados', 'sp-dados', true);
+  db.from('clientes').upsert({ id: USER.id, email: USER.email, nome: nome, whatsapp: whats }, { onConflict: 'id' })
+    .then(function(r) {
+      load('btn-dados', 'sp-dados', false);
+      if (r.error) { showInfo('inf-dados', 'Erro: ' + r.error.message, 'err'); return; }
+      db.auth.updateUser({ data: { nome: nome, name: nome } });
+      sidebar(nome, USER.email);
+      showInfo('inf-dados', 'Dados salvos!', 'ok');
+      toast('Perfil atualizado!');
+    });
+}
+
+function salvarSenha() {
+  var nova = document.getElementById('d-senha').value;
+  var conf = document.getElementById('d-conf').value;
+  if (!nova || nova.length < 6) { showInfo('inf-senha', 'Senha: mínimo 6 caracteres.', 'err'); return; }
+  if (nova !== conf)            { showInfo('inf-senha', 'As senhas não coincidem.', 'err'); return; }
+  load('btn-senha', 'sp-senha', true);
+  db.auth.updateUser({ password: nova }).then(function(r) {
+    load('btn-senha', 'sp-senha', false);
+    if (r.error) { showInfo('inf-senha', 'Erro: ' + r.error.message, 'err'); return; }
+    document.getElementById('d-senha').value = '';
+    document.getElementById('d-conf').value  = '';
+    showInfo('inf-senha', 'Senha alterada!', 'ok');
+    toast('Senha atualizada!');
+  });
+}
+
+function salvarEnd() {
+  var end = document.getElementById('e-end').value.trim();
+  var cep = document.getElementById('e-cep').value.trim();
+  var est = document.getElementById('e-est').value;
+  if (!end || !cep || !est) { showInfo('inf-end', 'Preencha todos os campos.', 'err'); return; }
+  load('btn-end', 'sp-end', true);
+  db.from('clientes').upsert({ id: USER.id, email: USER.email, endereco: end, cep: cep, estado: est }, { onConflict: 'id' })
+    .then(function(r) {
+      load('btn-end', 'sp-end', false);
+      if (r.error) { showInfo('inf-end', 'Erro: ' + r.error.message, 'err'); return; }
+      showInfo('inf-end', 'Endereço salvo!', 'ok');
+      toast('Endereço atualizado!');
+    });
+}
+
+// PEDIDOS
+var PEDIDOS = [];
+var PAYS = { pix:'PIX', credit_card:'Cartão crédito', debit_card:'Cartão débito', 'cartao-credito':'Cartão crédito', 'cartao-debito':'Cartão débito' };
+
+function carregarPedidos() {
+  db.from('pedidos').select('*')
+    .or('email.eq.' + USER.email + ',cliente_id.eq.' + USER.id)
+    .order('criado_em', { ascending: false })
+    .then(function(r) {
+      PEDIDOS = r.data || [];
+      var total = PEDIDOS.length;
+      var pend  = PEDIDOS.filter(function(p){ return p.status === 'pendente'; }).length;
+      var gasto = PEDIDOS.reduce(function(s, p){ return s + parseFloat(p.valor_total || 0); }, 0);
+      document.getElementById('st1').textContent = total;
+      document.getElementById('st2').textContent = pend;
+      document.getElementById('st3').textContent = 'R$' + gasto.toFixed(0);
+      renderPedidos('resumo-list', PEDIDOS.slice(0, 3));
+      renderPedidos('pedidos-list', PEDIDOS);
+    });
+}
+
+function renderPedidos(elId, lista) {
+  var el = document.getElementById(elId);
+  if (!lista.length) {
+    el.innerHTML = '<div class="empty"><div class="ei">&#128230;</div><div class="et">Nenhum pedido ainda</div></div>';
+    return;
+  }
+  var out = '';
+  lista.forEach(function(p) {
+    var dt = new Date(p.criado_em).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+    var st = (p.status || 'pendente').toLowerCase();
+    var vt = parseFloat(p.valor_total).toFixed(2).replace('.', ',');
+    var pay = PAYS[p.metodo_pagamento] || (p.metodo_pagamento || '—');
+    out += '<div class="oitem">'
+      + '<div class="ohead"><div><div class="oid">Pedido #' + p.id + '</div><div class="odate">' + dt + '</div></div>'
+      + '<span class="badge badge-' + st + '">' + (p.status || 'pendente') + '</span></div>'
+      + '<div class="obody"><div><div class="oprod">Plein 99 — 150g</div>'
+      + '<div class="oqty">Qtd: ' + p.quantidade + '</div></div>'
+      + '<div style="text-align:right"><div class="oprice">R$ ' + vt + '</div>'
+      + '<div class="opay">' + pay + '</div></div></div></div>';
+  });
+  el.innerHTML = out;
+}
+
+// AVALIAÇÕES
+function carregarAvaliacoes() {
+  db.from('pedidos').select('*')
+    .or('email.eq.' + USER.email + ',cliente_id.eq.' + USER.id)
+    .in('status', ['entregue', 'enviado', 'confirmado', 'aprovado'])
+    .order('criado_em', { ascending: false })
+    .then(function(r) {
+      var pedidos = r.data || [];
+      db.from('avaliacoes').select('pedido_id').eq('cliente_id', USER.id).then(function(r2) {
+        var avaliados = (r2.data || []).map(function(a){ return a.pedido_id; });
+        var para = pedidos.filter(function(p){ return avaliados.indexOf(p.id) === -1; });
+        var el = document.getElementById('av-para');
+        if (!para.length) {
+          el.innerHTML = '<div class="empty"><div class="ei">&#10003;</div><div class="et">Tudo avaliado!</div></div>';
+        } else {
+          var out = '';
+          para.forEach(function(p) {
+            var dt = new Date(p.criado_em).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+            var vt = parseFloat(p.valor_total).toFixed(2).replace('.', ',');
+            out += '<div style="border:1.5px solid var(--gray);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">'
+              + '<div><div style="font-weight:700;font-size:14px;">Pedido #' + p.id + '</div>'
+              + '<div style="font-size:12px;opacity:.5;">' + dt + ' · R$ ' + vt + '</div></div>'
+              + '<button type="button" class="btn btn-dark btn-sm" onclick="abrirAval(' + p.id + ')">&#11088; Avaliar</button></div>';
+          });
+          el.innerHTML = out;
+        }
+      });
+    });
+
+  db.from('avaliacoes').select('*').eq('cliente_id', USER.id).order('criado_em', { ascending: false }).then(function(r) {
+    var minhas = r.data || [];
+    var el = document.getElementById('av-minhas');
+    if (!minhas.length) {
+      el.innerHTML = '<div class="empty"><div class="ei">&#128172;</div><div class="et">Nenhuma avaliação ainda</div></div>';
+      return;
+    }
+    var out = '';
+    minhas.forEach(function(a) {
+      var est = '';
+      for (var i = 0; i < a.nota; i++) est += '&#9733;';
+      for (var i = a.nota; i < 5; i++) est += '&#9734;';
+      var dt = new Date(a.criado_em).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+      var badge = a.aprovada
+        ? '<span style="background:#d4edda;color:#155724;font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;">Publicada</span>'
+        : '<span style="background:#fff3cd;color:#856404;font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;">Em análise</span>';
+      out += '<div style="border:1.5px solid var(--gray);border-radius:12px;padding:16px;margin-bottom:8px;">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">'
+        + '<span style="color:#f59e0b;font-size:16px;">' + est + '</span>'
+        + '<div style="display:flex;align-items:center;gap:8px;">' + badge
+        + '<span style="font-size:12px;opacity:.4;">Pedido #' + a.pedido_id + '</span></div></div>'
+        + (a.titulo ? '<div style="font-weight:700;font-size:14px;margin-bottom:4px;">' + esc(a.titulo) + '</div>' : '')
+        + '<p style="font-size:14px;opacity:.7;line-height:1.6;margin-bottom:4px;">' + esc(a.comentario) + '</p>'
+        + '<span style="font-size:11px;opacity:.35;">' + dt + '</span></div>';
+    });
+    el.innerHTML = out;
+  });
+}
+
+function abrirAval(pedidoId) {
+  avPedidoId = pedidoId;
+  avNota = 0;
+  document.getElementById('av-pedido-label').textContent = 'Pedido #' + pedidoId + ' — Plein 99 Colágeno Puro 150g';
+  document.getElementById('av-titulo').value   = '';
+  document.getElementById('av-coment').value   = '';
+  document.getElementById('inf-av').className  = 'info';
+  setStar(0);
+  document.getElementById('modalAval').classList.add('open');
+}
+
+function fecharAval() {
+  document.getElementById('modalAval').classList.remove('open');
+}
+
+function setStar(n) {
+  avNota = n;
+  document.querySelectorAll('.star').forEach(function(s, i) {
+    s.classList.toggle('on', i < n);
+  });
+}
+
+function enviarAv() {
+  if (!avNota) { showInfo('inf-av', 'Selecione uma nota.', 'err'); return; }
+  var coment = document.getElementById('av-coment').value.trim();
+  if (!coment) { showInfo('inf-av', 'Escreva um comentário.', 'err'); return; }
+  var titulo = document.getElementById('av-titulo').value.trim();
+  var meta   = USER.user_metadata || {};
+  var nome   = meta.nome || meta.name || USER.email.split('@')[0];
+  load('btn-av', 'sp-av', true);
+  db.from('avaliacoes').insert([{
+    cliente_id: USER.id, pedido_id: avPedidoId,
+    email: USER.email, nome: nome,
+    nota: avNota, titulo: titulo || null,
+    comentario: coment, aprovada: false
+  }]).then(function(r) {
+    load('btn-av', 'sp-av', false);
+    if (r.error) {
+      showInfo('inf-av', r.error.code === '23505' ? 'Já avaliou este pedido.' : 'Erro: ' + r.error.message, 'err');
+      return;
+    }
+    fecharAval();
+    toast('Avaliação enviada! Publicaremos em breve.');
+    carregarAvaliacoes();
+  });
+}
+
+// HELPERS
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showInfo(id, msg, type) {
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'info show ' + type;
+}
+function load(btnId, spId, on) {
+  document.getElementById(btnId).disabled = on;
+  document.getElementById(spId).style.display = on ? 'inline-block' : 'none';
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.style.opacity = '0'; }, 3200);
+}
+</script>
+</body>
+</html>
